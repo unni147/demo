@@ -1,0 +1,71 @@
+# name: Deploy on PR
+
+# on:
+#   pull_request:
+#     branches:
+#       - master
+
+# jobs:
+#   deploy:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+
+#       - name: Copy repo to EC2
+#         uses: appleboy/scp-action@v0.1.7
+#         with:
+#           host: ${{ secrets.SSH_HOST }}
+#           username: ${{ secrets.SSH_USER }}
+#           key: ${{ secrets.SSH_PRIVATE_KEY }}
+#           source: "."
+#           target: "/home/ubuntu/customer-demo"
+
+name: Deploy Master Branch to EC2
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download the repository code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Copy project files to EC2
+      - name: Copy Files to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "."
+          target: "/home/ubuntu/customer-demo"
+
+      # Step 3: Restart application on EC2
+      - name: Restart Application
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /home/ubuntu/customer-demo
+
+            echo "Files copied successfully."
+
+            # Example for Node.js
+            # npm install
+            # pm2 restart app
+
+            # Example for Apache
+            # sudo systemctl restart apache2
+
+            # Example for Nginx
+            # sudo systemctl restart nginx
+
+            echo "Deployment Completed."
